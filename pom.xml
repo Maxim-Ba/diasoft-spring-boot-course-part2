@@ -89,6 +89,8 @@
 				<groupId>org.springframework.boot</groupId>
 				<artifactId>spring-boot-maven-plugin</artifactId>
 				<configuration>
+					<!-- Без fork Spring Shell видит TTY и показывает shell:> -->
+					<fork>false</fork>
 					<excludes>
 						<exclude>
 							<groupId>org.projectlombok</groupId>
