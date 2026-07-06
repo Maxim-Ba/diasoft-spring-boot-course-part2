@@ -1,4 +1,4 @@
-package ru.diasoft.book_library.dao;
+package ru.diasoft.book_library.repository;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -11,14 +11,14 @@ import ru.diasoft.book_library.model.Author;
 
 @SpringBootTest
 @Transactional
-class AuthorDaoTest {
+class AuthorRepositoryTest {
 
     @Autowired
-    private AuthorDao authorDao;
+    private AuthorRepository authorRepository;
 
     @Test
     void findAll_returnsSeededAuthors() {
-        assertThat(authorDao.findAll())
+        assertThat(authorRepository.findAll())
                 .hasSize(2)
                 .extracting(Author::getName)
                 .containsExactly("Толстой", "Достоевский");
@@ -26,8 +26,18 @@ class AuthorDaoTest {
 
     @Test
     void findById_returnsAuthor() {
-        Author author = authorDao.findById(1L).orElseThrow();
+        Author author = authorRepository.findById(1L).orElseThrow();
 
         assertThat(author.getName()).isEqualTo("Толстой");
+    }
+
+    @Test
+    void save_persistsNewAuthor() {
+        Author author = new Author();
+        author.setName("Пушкин");
+
+        Author saved = authorRepository.save(author);
+
+        assertThat(authorRepository.findById(saved.getId()).orElseThrow().getName()).isEqualTo("Пушкин");
     }
 }
