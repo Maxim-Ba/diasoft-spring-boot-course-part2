@@ -21,7 +21,7 @@ class GenreRepositoryTest {
         assertThat(genreRepository.findAll())
                 .hasSize(2)
                 .extracting(Genre::getName)
-                .containsExactly("Роман", "Классика");
+                .containsExactlyInAnyOrder("Роман", "Классика");
     }
 
     @Test

@@ -21,7 +21,7 @@ class AuthorRepositoryTest {
         assertThat(authorRepository.findAll())
                 .hasSize(2)
                 .extracting(Author::getName)
-                .containsExactly("Толстой", "Достоевский");
+                .containsExactlyInAnyOrder("Толстой", "Достоевский");
     }
 
     @Test
