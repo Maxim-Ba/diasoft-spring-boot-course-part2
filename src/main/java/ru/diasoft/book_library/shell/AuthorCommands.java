@@ -5,21 +5,21 @@ import java.util.stream.Collectors;
 import org.springframework.shell.standard.ShellComponent;
 import org.springframework.shell.standard.ShellMethod;
 
-import ru.diasoft.book_library.dao.AuthorDao;
 import ru.diasoft.book_library.model.Author;
+import ru.diasoft.book_library.service.AuthorService;
 
 @ShellComponent
 public class AuthorCommands {
 
-    private final AuthorDao authorDao;
+    private final AuthorService authorService;
 
-    public AuthorCommands(AuthorDao authorDao) {
-        this.authorDao = authorDao;
+    public AuthorCommands(AuthorService authorService) {
+        this.authorService = authorService;
     }
 
     @ShellMethod(key = "author-list", value = "Показать всех авторов")
     public String listAuthors() {
-        var authors = authorDao.findAll();
+        var authors = authorService.findAll();
         if (authors.isEmpty()) {
             return "Авторов нет";
         }
@@ -30,16 +30,14 @@ public class AuthorCommands {
 
     @ShellMethod(key = "author-get", value = "Автор по id")
     public String getAuthor(long id) {
-        return authorDao.findById(id)
+        return authorService.findById(id)
                 .map(a -> String.format("%d: %s", a.getId(), a.getName()))
                 .orElse("Автор не найден");
     }
 
     @ShellMethod(key = "author-add", value = "Добавить автора")
     public String addAuthor(String name) {
-        Author author = new Author();
-        author.setName(name);
-        Long id = authorDao.insert(author);
-        return "Автор добавлен, id=" + id;
+        Author author = authorService.create(name);
+        return "Автор добавлен, id=" + author.getId();
     }
 }
