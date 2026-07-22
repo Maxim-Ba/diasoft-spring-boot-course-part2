@@ -1,0 +1,77 @@
+databaseChangeLog:
+  - changeSet:
+      id: 002-seed-authors
+      author: book-library
+      changes:
+        - insert:
+            tableName: authors
+            columns:
+              - column:
+                  name: name
+                  value: Толстой
+        - insert:
+            tableName: authors
+            columns:
+              - column:
+                  name: name
+                  value: Достоевский
+
+  - changeSet:
+      id: 002-seed-genres
+      author: book-library
+      changes:
+        - insert:
+            tableName: genres
+            columns:
+              - column:
+                  name: name
+                  value: Роман
+        - insert:
+            tableName: genres
+            columns:
+              - column:
+                  name: name
+                  value: Классика
+
+  - changeSet:
+      id: 002-seed-books
+      author: book-library
+      changes:
+        - insert:
+            tableName: books
+            columns:
+              - column:
+                  name: title
+                  value: Война и мир
+              - column:
+                  name: author_id
+                  valueNumeric: 1
+              - column:
+                  name: genre_id
+                  valueNumeric: 1
+        - insert:
+            tableName: books
+            columns:
+              - column:
+                  name: title
+                  value: Преступление и наказание
+              - column:
+                  name: author_id
+                  valueNumeric: 2
+              - column:
+                  name: genre_id
+                  valueNumeric: 1
+
+  - changeSet:
+      id: 002-seed-comments
+      author: book-library
+      changes:
+        - insert:
+            tableName: comments
+            columns:
+              - column:
+                  name: text
+                  value: Классика русской литературы
+              - column:
+                  name: book_id
+                  valueNumeric: 1
