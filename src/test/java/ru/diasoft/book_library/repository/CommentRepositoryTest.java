@@ -21,6 +21,30 @@ class CommentRepositoryTest {
     private BookRepository bookRepository;
 
     @Test
+    void findAllWithBook_returnsSeededCommentsWithBook() {
+        assertThat(commentRepository.findAllWithBook())
+                .hasSize(1)
+                .first()
+                .satisfies(comment -> {
+                    assertThat(comment.getText()).isEqualTo("Классика русской литературы");
+                    assertThat(comment.getBook().getTitle()).isEqualTo("Война и мир");
+                });
+    }
+
+    @Test
+    void findWithBookById_returnsCommentWithBookTitle() {
+        Comment comment = commentRepository.findWithBookById(1L).orElseThrow();
+
+        assertThat(comment.getText()).isEqualTo("Классика русской литературы");
+        assertThat(comment.getBook().getTitle()).isEqualTo("Война и мир");
+    }
+
+    @Test
+    void findWithBookById_returnsEmptyWhenNotFound() {
+        assertThat(commentRepository.findWithBookById(999L)).isEmpty();
+    }
+
+    @Test
     void findByBook_Id_returnsSeededComment() {
         assertThat(commentRepository.findByBook_Id(1L))
                 .hasSize(1)
