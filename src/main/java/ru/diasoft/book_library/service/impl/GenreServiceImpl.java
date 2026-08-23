@@ -3,6 +3,7 @@ package ru.diasoft.book_library.service.impl;
 import java.util.List;
 import java.util.Optional;
 
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -22,7 +23,7 @@ public class GenreServiceImpl implements GenreService {
     @Override
     @Transactional(readOnly = true)
     public List<Genre> findAll() {
-        return genreRepository.findAll();
+        return genreRepository.findAll(Sort.by("id"));
     }
 
     @Override
