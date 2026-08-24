@@ -3,14 +3,21 @@ package ru.diasoft.book_library.controller;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.request;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrlPattern;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithAnonymousUser;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
@@ -18,6 +25,7 @@ import org.springframework.transaction.annotation.Transactional;
 @SpringBootTest
 @AutoConfigureMockMvc
 @Transactional
+@WithMockUser(username = "user")
 @TestPropertySource(properties = {
                 "spring.main.web-application-type=servlet",
                 "spring.shell.interactive.enabled=false"
@@ -81,5 +89,20 @@ class CommentControllerTest {
         void delete_returnsNotFound() throws Exception {
                 mockMvc.perform(delete("/api/comments/999"))
                                 .andExpect(status().isNotFound());
+        }
+
+        @ParameterizedTest
+        @CsvSource({
+                        "GET, /api/comments/1",
+                        "PUT, /api/comments/1",
+                        "DELETE, /api/comments/1"
+        })
+        @WithAnonymousUser
+        void endpointsAreProtectedFromAnonymousUsers(String method, String url) throws Exception {
+                mockMvc.perform(request(HttpMethod.valueOf(method), url)
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content("{}"))
+                                .andExpect(status().is3xxRedirection())
+                                .andExpect(redirectedUrlPattern("**/login"));
         }
 }
