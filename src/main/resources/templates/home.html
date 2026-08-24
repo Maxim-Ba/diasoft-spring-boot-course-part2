@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Библиотека</title>
+    <link rel="stylesheet" th:href="@{/css/login.css}">
+</head>
+<body>
+    <main>
+        <h1>Библиотека</h1>
+        <p class="subtitle">Вы вошли как <strong th:text="${username}">user</strong></p>
+
+        <ul>
+            <li><a href="/api/books">Книги</a></li>
+            <li><a href="/api/authors">Авторы</a></li>
+            <li><a href="/api/genres">Жанры</a></li>
+        </ul>
+
+        <form th:action="@{/logout}" method="post">
+            <button type="submit">Выйти</button>
+        </form>
+    </main>
+</body>
+</html>

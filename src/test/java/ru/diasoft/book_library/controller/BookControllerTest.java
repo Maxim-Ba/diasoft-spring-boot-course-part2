@@ -6,15 +6,22 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.request;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrlPattern;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithAnonymousUser;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
@@ -22,6 +29,7 @@ import org.springframework.transaction.annotation.Transactional;
 @SpringBootTest
 @AutoConfigureMockMvc
 @Transactional
+@WithMockUser(username = "user")
 @TestPropertySource(properties = {
                 "spring.main.web-application-type=servlet",
                 "spring.shell.interactive.enabled=false"
@@ -181,5 +189,24 @@ class BookControllerTest {
                                 .andExpect(header().string("Location", containsString("/api/comments/")))
                                 .andExpect(jsonPath("$.text").value("Новый комментарий"))
                                 .andExpect(jsonPath("$.bookId").value(1));
+        }
+
+        @ParameterizedTest
+        @CsvSource({
+                        "GET, /api/books",
+                        "GET, /api/books/1",
+                        "POST, /api/books",
+                        "PUT, /api/books/1",
+                        "DELETE, /api/books/1",
+                        "GET, /api/books/1/comments",
+                        "POST, /api/books/1/comments"
+        })
+        @WithAnonymousUser
+        void endpointsAreProtectedFromAnonymousUsers(String method, String url) throws Exception {
+                mockMvc.perform(request(HttpMethod.valueOf(method), url)
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content("{}"))
+                                .andExpect(status().is3xxRedirection())
+                                .andExpect(redirectedUrlPattern("**/login"));
         }
 }
