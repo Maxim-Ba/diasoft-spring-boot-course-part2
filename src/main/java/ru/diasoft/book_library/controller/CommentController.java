@@ -1,6 +1,7 @@
 package ru.diasoft.book_library.controller;
 
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -33,6 +34,7 @@ public class CommentController {
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<CommentDto> update(@PathVariable Long id, @Valid @RequestBody CommentRequest request) {
         boolean updated = commentService.update(id, request.text());
         if (!updated) {
@@ -45,6 +47,7 @@ public class CommentController {
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
         if (!commentService.delete(id)) {
             return ResponseEntity.notFound().build();

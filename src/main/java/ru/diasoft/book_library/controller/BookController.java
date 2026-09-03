@@ -4,6 +4,7 @@ import java.net.URI;
 import java.util.List;
 
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -52,6 +53,7 @@ public class BookController {
     }
 
     @PostMapping
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<BookDto> create(@Valid @RequestBody BookRequest request) {
         Book book = bookService.create(request.title(), request.authorId(), request.genreId());
         URI location = ServletUriComponentsBuilder.fromCurrentRequest()
@@ -62,6 +64,7 @@ public class BookController {
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<BookDto> update(@PathVariable Long id, @Valid @RequestBody BookRequest request) {
         boolean updated = bookService.update(id, request.title(), request.authorId(), request.genreId());
         if (!updated) {
@@ -74,6 +77,7 @@ public class BookController {
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
         if (!bookService.delete(id)) {
             return ResponseEntity.notFound().build();
@@ -93,6 +97,7 @@ public class BookController {
     }
 
     @PostMapping("/{id}/comments")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<CommentDto> addComment(@PathVariable Long id,
             @Valid @RequestBody CommentRequest request) {
         if (bookService.findById(id).isEmpty()) {
