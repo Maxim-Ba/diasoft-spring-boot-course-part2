@@ -5,7 +5,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.request;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrlPattern;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import org.junit.jupiter.api.Test;
@@ -51,6 +50,7 @@ class CommentControllerTest {
         }
 
         @Test
+        @WithMockUser(username = "admin", roles = "ADMIN")
         void update_changesText() throws Exception {
                 mockMvc.perform(put("/api/comments/1")
                                 .contentType(MediaType.APPLICATION_JSON)
@@ -65,6 +65,7 @@ class CommentControllerTest {
         }
 
         @Test
+        @WithMockUser(username = "admin", roles = "ADMIN")
         void update_returnsNotFound() throws Exception {
                 mockMvc.perform(put("/api/comments/999")
                                 .contentType(MediaType.APPLICATION_JSON)
@@ -77,6 +78,7 @@ class CommentControllerTest {
         }
 
         @Test
+        @WithMockUser(username = "admin", roles = "ADMIN")
         void delete_returnsNoContent() throws Exception {
                 mockMvc.perform(delete("/api/comments/1"))
                                 .andExpect(status().isNoContent());
@@ -86,9 +88,23 @@ class CommentControllerTest {
         }
 
         @Test
+        @WithMockUser(username = "admin", roles = "ADMIN")
         void delete_returnsNotFound() throws Exception {
                 mockMvc.perform(delete("/api/comments/999"))
                                 .andExpect(status().isNotFound());
+        }
+
+        @Test
+        void update_forbiddenForUser() throws Exception {
+                mockMvc.perform(put("/api/comments/1")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content("""
+                                                {
+                                                  "text": "Обновлённый комментарий"
+                                                }
+                                                """))
+                                .andExpect(status().isForbidden())
+                                .andExpect(jsonPath("$.message").value("Недостаточно прав"));
         }
 
         @ParameterizedTest
@@ -102,7 +118,7 @@ class CommentControllerTest {
                 mockMvc.perform(request(HttpMethod.valueOf(method), url)
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content("{}"))
-                                .andExpect(status().is3xxRedirection())
-                                .andExpect(redirectedUrlPattern("**/login"));
+                                .andExpect(status().isUnauthorized())
+                                .andExpect(jsonPath("$.message").value("Требуется аутентификация"));
         }
 }

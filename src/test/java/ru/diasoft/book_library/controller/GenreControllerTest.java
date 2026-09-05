@@ -7,7 +7,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.request;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrlPattern;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import org.junit.jupiter.api.Test;
@@ -61,6 +60,7 @@ class GenreControllerTest {
     }
 
     @Test
+    @WithMockUser(username = "admin", roles = "ADMIN")
     void create_returnsCreatedGenre() throws Exception {
         mockMvc.perform(post("/api/genres")
                 .contentType(MediaType.APPLICATION_JSON)
@@ -74,6 +74,19 @@ class GenreControllerTest {
                 .andExpect(jsonPath("$.name").value("Повесть"));
     }
 
+    @Test
+    void create_forbiddenForUser() throws Exception {
+        mockMvc.perform(post("/api/genres")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {
+                          "name": "Повесть"
+                        }
+                        """))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.message").value("Недостаточно прав"));
+    }
+
     @ParameterizedTest
     @CsvSource({
             "GET, /api/genres",
@@ -85,7 +98,7 @@ class GenreControllerTest {
         mockMvc.perform(request(HttpMethod.valueOf(method), url)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{}"))
-                .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrlPattern("**/login"));
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.message").value("Требуется аутентификация"));
     }
 }

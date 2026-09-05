@@ -9,7 +9,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.request;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrlPattern;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import org.junit.jupiter.api.Test;
@@ -67,6 +66,7 @@ class BookControllerTest {
         }
 
         @Test
+        @WithMockUser(username = "admin", roles = "ADMIN")
         void create_returnsCreatedBook() throws Exception {
                 mockMvc.perform(post("/api/books")
                                 .contentType(MediaType.APPLICATION_JSON)
@@ -86,6 +86,7 @@ class BookControllerTest {
         }
 
         @Test
+        @WithMockUser(username = "admin", roles = "ADMIN")
         void create_returnsBadRequestWhenAuthorMissing() throws Exception {
                 mockMvc.perform(post("/api/books")
                                 .contentType(MediaType.APPLICATION_JSON)
@@ -101,6 +102,7 @@ class BookControllerTest {
         }
 
         @Test
+        @WithMockUser(username = "admin", roles = "ADMIN")
         void create_returnsBadRequestWhenTitleBlank() throws Exception {
                 mockMvc.perform(post("/api/books")
                                 .contentType(MediaType.APPLICATION_JSON)
@@ -116,6 +118,7 @@ class BookControllerTest {
         }
 
         @Test
+        @WithMockUser(username = "admin", roles = "ADMIN")
         void update_changesBook() throws Exception {
                 mockMvc.perform(put("/api/books/1")
                                 .contentType(MediaType.APPLICATION_JSON)
@@ -133,6 +136,7 @@ class BookControllerTest {
         }
 
         @Test
+        @WithMockUser(username = "admin", roles = "ADMIN")
         void update_returnsNotFound() throws Exception {
                 mockMvc.perform(put("/api/books/999")
                                 .contentType(MediaType.APPLICATION_JSON)
@@ -147,6 +151,7 @@ class BookControllerTest {
         }
 
         @Test
+        @WithMockUser(username = "admin", roles = "ADMIN")
         void delete_returnsNoContent() throws Exception {
                 mockMvc.perform(delete("/api/books/1"))
                                 .andExpect(status().isNoContent());
@@ -156,6 +161,7 @@ class BookControllerTest {
         }
 
         @Test
+        @WithMockUser(username = "admin", roles = "ADMIN")
         void delete_returnsNotFound() throws Exception {
                 mockMvc.perform(delete("/api/books/999"))
                                 .andExpect(status().isNotFound());
@@ -177,6 +183,7 @@ class BookControllerTest {
         }
 
         @Test
+        @WithMockUser(username = "admin", roles = "ADMIN")
         void addComment_returnsCreatedComment() throws Exception {
                 mockMvc.perform(post("/api/books/1/comments")
                                 .contentType(MediaType.APPLICATION_JSON)
@@ -189,6 +196,21 @@ class BookControllerTest {
                                 .andExpect(header().string("Location", containsString("/api/comments/")))
                                 .andExpect(jsonPath("$.text").value("Новый комментарий"))
                                 .andExpect(jsonPath("$.bookId").value(1));
+        }
+
+        @Test
+        void create_forbiddenForUser() throws Exception {
+                mockMvc.perform(post("/api/books")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content("""
+                                                {
+                                                  "title": "Идиот",
+                                                  "authorId": 2,
+                                                  "genreId": 1
+                                                }
+                                                """))
+                                .andExpect(status().isForbidden())
+                                .andExpect(jsonPath("$.message").value("Недостаточно прав"));
         }
 
         @ParameterizedTest
@@ -206,7 +228,7 @@ class BookControllerTest {
                 mockMvc.perform(request(HttpMethod.valueOf(method), url)
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content("{}"))
-                                .andExpect(status().is3xxRedirection())
-                                .andExpect(redirectedUrlPattern("**/login"));
+                                .andExpect(status().isUnauthorized())
+                                .andExpect(jsonPath("$.message").value("Требуется аутентификация"));
         }
 }
