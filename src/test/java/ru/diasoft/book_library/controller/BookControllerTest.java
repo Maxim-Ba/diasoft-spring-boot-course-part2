@@ -87,7 +87,7 @@ class BookControllerTest {
 
         @Test
         @WithMockUser(username = "admin", roles = "ADMIN")
-        void create_returnsBadRequestWhenAuthorMissing() throws Exception {
+        void create_returnsNotFoundWhenAuthorMissing() throws Exception {
                 mockMvc.perform(post("/api/books")
                                 .contentType(MediaType.APPLICATION_JSON)
                                 .content("""
@@ -97,8 +97,26 @@ class BookControllerTest {
                                                   "genreId": 1
                                                 }
                                                 """))
-                                .andExpect(status().isBadRequest())
+                                .andExpect(status().isNotFound())
+                                .andExpect(jsonPath("$.status").value(404))
                                 .andExpect(jsonPath("$.message").value(containsString("Автор не найден")));
+        }
+
+        @Test
+        @WithMockUser(username = "admin", roles = "ADMIN")
+        void create_returnsNotFoundWhenGenreMissing() throws Exception {
+                mockMvc.perform(post("/api/books")
+                                .contentType(MediaType.APPLICATION_JSON)
+                                .content("""
+                                                {
+                                                  "title": "Идиот",
+                                                  "authorId": 1,
+                                                  "genreId": 999
+                                                }
+                                                """))
+                                .andExpect(status().isNotFound())
+                                .andExpect(jsonPath("$.status").value(404))
+                                .andExpect(jsonPath("$.message").value(containsString("Жанр не найден")));
         }
 
         @Test
